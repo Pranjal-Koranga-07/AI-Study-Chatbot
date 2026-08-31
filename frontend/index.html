@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IntelliTutor - Your AI Study Companion</title>
+<!-- Google Fonts & FontAwesome -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+  :root {
+    --bg-gradient: radial-gradient(circle at top right, #111827, #030712);
+    --glass-bg: rgba(17, 24, 39, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-card: rgba(255, 255, 255, 0.03);
+    --glass-card-hover: rgba(255, 255, 255, 0.06);
+    --accent-indigo: #6366f1;
+    --accent-cyan: #06b6d4;
+    --accent-gradient: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
+    --accent-soft: rgba(99, 102, 241, 0.15);
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --success: #10b981;
+    --error: #ef4444;
+    --success-bg: rgba(16, 185, 129, 0.1);
+    --error-bg: rgba(239, 68, 68, 0.1);
+    --success-border: rgba(16, 185, 129, 0.2);
+    --error-border: rgba(239, 68, 68, 0.2);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg-gradient);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Sidebar */
+  aside {
+    width: 320px;
+    background: var(--glass-bg);
+    border-right: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    z-index: 10;
+  }
+
+  .sidebar-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand i {
+    font-size: 1.6rem;
+    color: var(--accent-indigo);
+    -webkit-text-fill-color: initial;
+  }
+
+  .new-session-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent-gradient);
+    color: white;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+  }
+
+  .new-session-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+  }
+
+  .sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .history-item {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+
+  .history-item:hover, .history-item.active {
+    background: var(--glass-card-hover);
+    border-color: var(--accent-indigo);
+  }
+
+  .history-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent-indigo);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .history-details {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .history-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-primary);
+  }
+
+  .history-meta {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+
+  .accuracy-badge {
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+
+  .sidebar-footer {
+    padding: 20px 24px;
+    border-top: 1px solid var(--glass-border);
+    background: rgba(10, 15, 30, 0.4);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stat-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .stat-lbl {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Main Viewport */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+  }
+
+  header {
+    height: 70px;
+    border-bottom: 1px solid var(--glass-border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(17, 24, 39, 0.2);
+  }
+
+  .doc-title-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #current-doc-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .doc-badge {
+    font-size: 0.75rem;
+    background: var(--accent-soft);
+    color: var(--accent-indigo);
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+    text-transform: capitalize;
+  }
+
+  .workspace-tabs {
+    display: flex;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .tab-btn.active {
+    background: var(--glass-card-hover);
+    color: var(--text-primary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  /* Content Area */
+  .content-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+    overflow-y: auto;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    transform: translateY(10px);
+  }
+
+  .panel.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  /* Ingestion / Form Panel */
+  .ingest-card {
+    max-width: 680px;
+    width: 100%;
+    margin: 40px auto;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+
+  .ingest-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .ingest-tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 18px 8px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    border-bottom: 2px solid transparent;
+  }
+
+  .ingest-tab-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.01);
+  }
+
+  .ingest-tab-btn.active {
+    color: var(--accent-indigo);
+    border-bottom-color: var(--accent-indigo);
+    background: rgba(99, 102, 241, 0.03);
+  }
+
+  .ingest-body {
+    padding: 32px;
+  }
+
+  .ingest-pane {
+    display: none;
+  }
+
+  .ingest-pane.active {
+    display: block;
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .input-group {
+    margin-bottom: 20px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .text-input, .textarea-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 14px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .text-input:focus, .textarea-input:focus {
+    outline: none;
+    border-color: var(--accent-indigo);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  }
+
+  .textarea-input {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  /* File Dropzone */
+  .dropzone {
+    border: 2px dashed var(--glass-border);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.01);
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent-indigo);
+    background: rgba(99, 102, 241, 0.02);
+  }
+
+  .dropzone i {
+    font-size: 2.5rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .dropzone p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .dropzone-tip {
+    font-size: 0.75rem !important;
+    color: var(--text-muted) !important;
+  }
+
+  .submit-ingest-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent-gradient);
+    color: white;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .submit-ingest-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+  }
+
+  /* Study Guide / Summary Tab */
+  .study-guide-content {
+    max-width: 800px;
+    margin: 0 auto;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 40px;
+    line-height: 1.7;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .study-guide-content h2 {
+    font-family: 'Outfit', sans-serif;
+    color: var(--text-primary);
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 6px;
+  }
+
+  .study-guide-content h3 {
+    font-family: 'Outfit', sans-serif;
+    color: var(--text-primary);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-top: 18px;
+    margin-bottom: 8px;
+  }
+
+  .study-guide-content p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+
+  .study-guide-content ul {
+    margin-bottom: 16px;
+    padding-left: 20px;
+  }
+
+  .study-guide-content li {
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .study-guide-content strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* Chat Tab */
+  .chat-layout {
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    overflow: hidden;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .chat-log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .chat-msg {
+    display: flex;
+    gap: 14px;
+    max-width: 85%;
+    animation: messageSlide 0.25s ease-out;
+  }
+
+  @keyframes messageSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .chat-msg.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .chat-msg.bot {
+    align-self: flex-start;
+  }
+
+  .chat-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+
+  .chat-msg.user .chat-avatar {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+  }
+
+  .chat-bubble {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+
+  .chat-msg.user .chat-bubble {
+    background: var(--accent-soft);
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+
+  .chat-bubble p {
+    margin-bottom: 8px;
+  }
+  .chat-bubble p:last-child {
+    margin-bottom: 0;
+  }
+  .chat-bubble ul {
+    padding-left: 20px;
+    margin-bottom: 8px;
+  }
+  .chat-bubble li {
+    margin-bottom: 4px;
+  }
+
+  /* Typing Indicator */
+  .typing-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+  }
+
+  .typing-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--text-secondary);
+    border-radius: 50%;
+    animation: typingBounce 1.2s infinite ease-in-out;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .chat-chips {
+    padding: 0 24px 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chat-chip {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .chat-chip:hover {
+    border-color: var(--accent-indigo);
+    color: var(--text-primary);
+    background: rgba(99, 102, 241, 0.05);
+  }
+
+  .chat-input-bar {
+    padding: 16px 24px;
+    border-top: 1px solid var(--glass-border);
+    display: flex;
+    gap: 12px;
+    background: rgba(10, 15, 30, 0.3);
+  }
+
+  .chat-input-wrapper {
+    flex: 1;
+    position: relative;
+  }
+
+  .chat-input-wrapper input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding-right: 48px;
+  }
+
+  .chat-input-wrapper input:focus {
+    outline: none;
+    border-color: var(--accent-indigo);
+  }
+
+  .chat-send-btn {
+    border: none;
+    background: var(--accent-gradient);
+    color: white;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: transform 0.2s;
+  }
+
+  .chat-send-btn:hover {
+    transform: scale(1.03);
+  }
+
+  /* Quiz Tab */
+  .quiz-layout {
+    max-width: 640px;
+    width: 100%;
+    margin: 20px auto;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 32px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .quiz-start-view {
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .quiz-start-view i {
+    font-size: 3rem;
+    color: var(--accent-indigo);
+    margin-bottom: 16px;
+  }
+
+  .quiz-start-view h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+  }
+
+  .quiz-start-view p {
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+
+  .quiz-config {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .quiz-config select {
+    background: rgba(0,0,0,0.4);
+    color: var(--text-primary);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+  }
+
+  /* Quiz Play */
+  .quiz-play-view {
+    display: none;
+  }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .quiz-progress-text {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .quiz-progress-bar-wrapper {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+    flex: 1;
+    margin: 0 16px;
+    overflow: hidden;
+  }
+
+  .quiz-progress-bar {
+    height: 100%;
+    background: var(--accent-gradient);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .quiz-score-indicator {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-cyan);
+  }
+
+  .quiz-question-card {
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .quiz-question-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .quiz-option {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    color: var(--text-primary);
+    text-align: left;
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+  }
+
+  .quiz-option:hover:not(:disabled) {
+    background: var(--glass-card-hover);
+    border-color: var(--accent-indigo);
+    transform: translateX(4px);
+  }
+
+  .quiz-option-letter {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  /* Answer States */
+  .quiz-option.correct {
+    background: var(--success-bg) !important;
+    border-color: var(--success) !important;
+  }
+  .quiz-option.correct .quiz-option-letter {
+    background: var(--success);
+    color: white;
+  }
+
+  .quiz-option.wrong {
+    background: var(--error-bg) !important;
+    border-color: var(--error) !important;
+  }
+  .quiz-option.wrong .quiz-option-letter {
+    background: var(--error);
+    color: white;
+  }
+
+  .quiz-explanation-box {
+    margin-top: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    border-left: 3px solid var(--accent-indigo);
+    border-radius: 0 8px 8px 0;
+    padding: 16px;
+    display: none;
+    animation: expandDown 0.3s ease-out;
+  }
+
+  @keyframes expandDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-explanation-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-indigo);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .quiz-explanation-text {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .quiz-action-bar {
+    margin-top: 24px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .quiz-next-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    background: var(--accent-gradient);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s;
+  }
+
+  .quiz-next-btn:hover {
+    transform: scale(1.02);
+  }
+
+  /* Quiz Results */
+  .quiz-results-view {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .quiz-circular-progress {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .quiz-circular-svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .quiz-circular-bg {
+    fill: none;
+    stroke: rgba(255,255,255,0.04);
+    stroke-width: 8;
+  }
+
+  .quiz-circular-fill {
+    fill: none;
+    stroke: url(#cyanIndigoGrad);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 440;
+    stroke-dashoffset: 440;
+    transition: stroke-dashoffset 1s ease-out;
+  }
+
+  .quiz-score-percent {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+  }
+
+  .quiz-results-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .quiz-results-desc {
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+    font-size: 0.95rem;
+  }
+
+  .quiz-results-actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .quiz-results-btn {
+    padding: 12px 24px;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    background: var(--glass-card);
+    color: var(--text-primary);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .quiz-results-btn:hover {
+    background: var(--glass-card-hover);
+    border-color: var(--text-secondary);
+  }
+
+  .quiz-results-btn.primary {
+    background: var(--accent-gradient);
+    border: none;
+    color: white;
+  }
+
+  .quiz-results-btn.primary:hover {
+    box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+  }
+
+  /* Overlay Loader */
+  .loader-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 7, 18, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .loader-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid rgba(255,255,255,0.05);
+    border-top: 3px solid var(--accent-indigo);
+    border-radius: 50%;
+    animation: spin 1s infinite linear;
+    margin-bottom: 24px;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .loader-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .loader-desc {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  /* Welcome Screen */
+  .welcome-view {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+  }
+
+  .welcome-view i {
+    font-size: 4rem;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+  }
+
+  .welcome-view h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .welcome-view p {
+    color: var(--text-secondary);
+    max-width: 460px;
+    line-height: 1.5;
+    font-size: 0.95rem;
+  }
+
+  /* Mobile Warning / Responsive */
+  @media(max-width: 768px) {
+    body {
+      flex-direction: column;
+    }
+    aside {
+      width: 100%;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    header {
+      padding: 0 16px;
+    }
+    .panel {
+      padding: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="sidebar-header">
+      <div class="brand">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <span>IntelliTutor</span>
+      </div>
+      <button class="new-session-btn" onclick="showNewSession()">
+        <i class="fa-solid fa-plus"></i>
+        New Study Session
+      </button>
+    </div>
+
+    <div class="sidebar-content">
+      <div class="section-label">Your Library</div>
+      <div class="history-list" id="history-list">
+        <!-- Rendered dynamically -->
+        <div style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 20px 0;">
+          No documents study guide yet.
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-accuracy">0%</div>
+          <div class="stat-lbl">Accuracy</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-total-q">0</div>
+          <div class="stat-lbl">Quizzes</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Viewport -->
+  <main>
+    <!-- Overlay Loader -->
+    <div class="loader-overlay" id="loader-overlay">
+      <div class="spinner"></div>
+      <div class="loader-title" id="loader-title">Analyzing Content</div>
+      <div class="loader-desc" id="loader-desc">Generating vectors & study material...</div>
+    </div>
+
+    <!-- Header -->
+    <header>
+      <div class="doc-title-container">
+        <span id="current-doc-title">Select a Source</span>
+        <span class="doc-badge" id="current-doc-badge" style="display:none;">PDF</span>
+      </div>
+
+      <div class="workspace-tabs" id="workspace-tabs" style="display:none;">
+        <button class="tab-btn active" onclick="switchTab('summary')">
+          <i class="fa-solid fa-book-open"></i> Study Guide
+        </button>
+        <button class="tab-btn" onclick="switchTab('chat')">
+          <i class="fa-solid fa-comments"></i> Ask Tutor
+        </button>
+        <button class="tab-btn" onclick="switchTab('quiz')">
+          <i class="fa-solid fa-circle-question"></i> Practice Quiz
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace Container -->
+    <div class="content-container">
+      
+      <!-- Welcome/Ingest Panel -->
+      <section class="panel active" id="panel-welcome">
+        <div class="welcome-view" id="welcome-view-prompt" style="display: none;">
+          <i class="fa-solid fa-brain"></i>
+          <h2>Ready to study?</h2>
+          <p>Choose an ingestion source below to automatically compile study guides, chat with your AI tutor, and practice with custom quizzes.</p>
+        </div>
+
+        <div class="ingest-card">
+          <div class="ingest-tabs">
+            <button class="ingest-tab-btn active" onclick="switchIngestMode('pdf')">
+              <i class="fa-solid fa-file-pdf" style="font-size: 1.2rem; margin-bottom: 2px;"></i>
+              <span>PDF</span>
+            </button>
+            <button class="ingest-tab-btn" onclick="switchIngestMode('youtube')">
+              <i class="fa-brands fa-youtube" style="font-size: 1.2rem; margin-bottom: 2px;"></i>
+              <span>YouTube</span>
+            </button>
+            <button class="ingest-tab-btn" onclick="switchIngestMode('topic')">
+              <i class="fa-solid fa-magnifying-glass" style="font-size: 1.2rem; margin-bottom: 2px;"></i>
+              <span>Topic</span>
+            </button>
+            <button class="ingest-tab-btn" onclick="switchIngestMode('text')">
+              <i class="fa-solid fa-align-left" style="font-size: 1.2rem; margin-bottom: 2px;"></i>
+              <span>Paste Notes</span>
+            </button>
+          </div>
+
+          <div class="ingest-body">
+            <!-- PDF Ingest -->
+            <div class="ingest-pane active" id="pane-pdf">
+              <div class="input-group">
+                <label>Upload Study Document (PDF)</label>
+                <div class="dropzone" id="pdf-dropzone" onclick="document.getElementById('pdf-file-input').click()">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <p>Drag & drop your PDF file here, or click to browse</p>
+                  <p class="dropzone-tip">Supports standard text PDFs up to 25MB</p>
+                  <input type="file" id="pdf-file-input" accept="application/pdf" style="display:none;" onchange="handleFileSelected(event)" />
+                </div>
+                <div id="pdf-file-name" style="margin-top: 8px; font-size: 0.85rem; color: var(--accent-cyan); display: none;"></div>
+              </div>
+            </div>
+
+            <!-- YouTube Ingest -->
+            <div class="ingest-pane" id="pane-youtube">
+              <div class="input-group">
+                <label>YouTube Video Link</label>
+                <input type="text" id="youtube-url-input" class="text-input" placeholder="https://www.youtube.com/watch?v=..." />
+                <p style="font-size:0.75rem; color: var(--text-muted); margin-top: 6px;">
+                  We will fetch the transcript of the video to create your study tutor.
+                </p>
+              </div>
+            </div>
+
+            <!-- Topic Ingest -->
+            <div class="ingest-pane" id="pane-topic">
+              <div class="input-group">
+                <label>Pasted Topic / Core Question</label>
+                <input type="text" id="topic-input" class="text-input" placeholder="e.g. Quantum Computing, Photosynthesis, French Revolution" />
+                <p style="font-size:0.75rem; color: var(--text-muted); margin-top: 6px;">
+                  Our system will draft a highly comprehensive structured guide based on this topic.
+                </p>
+              </div>
+            </div>
+
+            <!-- Paste Notes Ingest -->
+            <div class="ingest-pane" id="pane-text">
+              <div class="input-group">
+                <label>Paste Custom Notes or Text</label>
+                <textarea id="text-input" class="textarea-input" placeholder="Paste your lectures, notes, textbook pages, or random information to learn..."></textarea>
+              </div>
+            </div>
+
+            <button class="submit-ingest-btn" onclick="startIngest()">
+              <i class="fa-solid fa-bolt"></i>
+              Start Learning
+            </button>
+            <div id="ingest-error" style="color: var(--error); font-size: 0.85rem; text-align: center; margin-top: 14px; display: none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Study Guide Panel -->
+      <section class="panel" id="panel-summary">
+        <div class="study-guide-content" id="summary-content">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- Chat Panel -->
+      <section class="panel" id="panel-chat">
+        <div class="chat-layout">
+          <div class="chat-log" id="chat-log">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <div class="chat-chips" id="chat-chips">
+            <span class="chat-chip" onclick="sendPresetQuestion('Summarize the most important concepts')">Summarize Key Concepts</span>
+            <span class="chat-chip" onclick="sendPresetQuestion('Explain this content with real-world analogies')">Give Analogy Explanations</span>
+            <span class="chat-chip" onclick="sendPresetQuestion('Draft a quick cheat-sheet summary sheet')">Create Study Cheat-sheet</span>
+          </div>
+
+          <div class="chat-input-bar">
+            <div class="chat-input-wrapper">
+              <input type="text" id="chat-input" placeholder="Ask your tutor a question..." onkeydown="handleChatKeyDown(event)" />
+            </div>
+            <button class="chat-send-btn" onclick="sendChatMessage()">
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz Panel -->
+      <section class="panel" id="panel-quiz">
+        <div class="quiz-layout">
+          
+          <!-- Start View -->
+          <div class="quiz-start-view" id="quiz-start-view">
+            <i class="fa-solid fa-circle-question"></i>
+            <h3>Interactive Concept Quiz</h3>
+            <p>Generate a tailored test from the study material to evaluate your level of understanding.</p>
+            <div class="quiz-config">
+              <select id="quiz-count">
+                <option value="5">5 Questions</option>
+                <option value="8">8 Questions</option>
+                <option value="10">10 Questions</option>
+              </select>
+            </div>
+            <button class="submit-ingest-btn" style="max-width: 240px; margin: 0 auto;" onclick="generateQuiz()">
+              <i class="fa-solid fa-puzzle-piece"></i> Generate Quiz
+            </button>
+          </div>
+
+          <!-- Play View -->
+          <div class="quiz-play-view" id="quiz-play-view">
+            <div class="quiz-header">
+              <span class="quiz-progress-text" id="quiz-progress-text">Question 1 of 5</span>
+              <div class="quiz-progress-bar-wrapper">
+                <div class="quiz-progress-bar" id="quiz-progress-bar"></div>
+              </div>
+              <span class="quiz-score-indicator" id="quiz-score-indicator">Correct: 0</span>
+            </div>
+
+            <div class="quiz-question-card" id="quiz-question-card">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <div class="quiz-explanation-box" id="quiz-explanation-box">
+              <div class="quiz-explanation-title">
+                <i class="fa-solid fa-lightbulb"></i> Tutor explanation
+              </div>
+              <div class="quiz-explanation-text" id="quiz-explanation-text">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <div class="quiz-action-bar">
+              <button class="quiz-next-btn" id="quiz-next-btn" onclick="nextQuizQuestion()" style="display:none;">
+                <span>Next Question</span>
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Results View -->
+          <div class="quiz-results-view" id="quiz-results-view">
+            <div class="quiz-circular-progress">
+              <svg class="quiz-circular-svg">
+                <defs>
+                  <linearGradient id="cyanIndigoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#06b6d4" />
+                    <stop offset="100%" stop-color="#6366f1" />
+                  </linearGradient>
+                </defs>
+                <circle class="quiz-circular-bg" cx="70" cy="70" r="60"></circle>
+                <circle class="quiz-circular-fill" id="quiz-result-circle" cx="70" cy="70" r="60"></circle>
+              </svg>
+              <div class="quiz-score-percent" id="quiz-result-percent">0%</div>
+            </div>
+            <h4 class="quiz-results-title" id="quiz-result-headline">Great Attempt!</h4>
+            <p class="quiz-results-desc" id="quiz-result-summary">You answered 0 out of 5 questions correctly.</p>
+            
+            <div class="quiz-results-actions">
+              <button class="quiz-results-btn" onclick="retakeQuiz()">Retake Quiz</button>
+              <button class="quiz-results-btn primary" onclick="generateQuiz()">New Questions</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = window.location.hostname 
+      ? `${window.location.protocol}//${window.location.hostname}:8000`
+      : "http://127.0.0.1:8000";
+    let documentId = null;
+    let selectedFile = null;
+    let activeIngestMode = "pdf";
+    let currentTab = "summary";
+    let quizQuestions = [];
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    // Load History on Init
+    window.addEventListener("DOMContentLoaded", () => {
+      fetchHistory();
+      setupDropzone();
+    });
+
+    // Fetch library documents and stats
+    async function fetchHistory() {
+      try {
+        const res = await fetch(`${API_BASE}/history`);
+        if (!res.ok) throw new Error("Could not load library history.");
+        const data = await res.json();
+        renderHistory(data.documents);
+        calculateStats(data.documents);
+      } catch (err) {
+        console.error("History fetch error:", err);
+      }
+    }
+
+    function renderHistory(docs) {
+      const list = document.getElementById("history-list");
+      if (!docs || docs.length === 0) {
+        list.innerHTML = `
+          <div style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 20px 0;">
+            Library empty. Start studying!
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      docs.forEach(doc => {
+        const item = document.createElement("div");
+        item.className = `history-item ${documentId === doc.id ? 'active' : ''}`;
+        item.onclick = () => loadDocument(doc.id, doc.title, doc.source_type);
+
+        let icon = "fa-file-lines";
+        if (doc.source_type === "pdf") icon = "fa-file-pdf";
+        else if (doc.source_type === "youtube") icon = "fa-brands fa-youtube";
+        else if (doc.source_type === "topic") icon = "fa-magnifying-glass";
+
+        const accuracyText = doc.total_answers > 0 
+          ? Math.round(doc.accuracy * 100) + "%" 
+          : "N/A";
+
+        item.innerHTML = `
+          <div class="history-icon"><i class="fa-solid ${icon}"></i></div>
+          <div class="history-details">
+            <div class="history-title" title="${doc.title}">${doc.title}</div>
+            <div class="history-meta">
+              <span style="text-transform: capitalize;">${doc.source_type}</span>
+              <span class="accuracy-badge">Accuracy: ${accuracyText}</span>
+            </div>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function calculateStats(docs) {
+      let totalQuizzes = 0;
+      let sumAccuracy = 0;
+      let countWithQuizzes = 0;
+
+      docs.forEach(doc => {
+        if (doc.total_answers > 0) {
+          totalQuizzes += doc.total_answers;
+          sumAccuracy += doc.accuracy;
+          countWithQuizzes++;
+        }
+      });
+
+      const avgAccuracy = countWithQuizzes > 0 
+        ? Math.round((sumAccuracy / countWithQuizzes) * 100) 
+        : 0;
+
+      document.getElementById("stat-accuracy").textContent = avgAccuracy + "%";
+      document.getElementById("stat-total-q").textContent = totalQuizzes;
+    }
+
+    // Load an existing document
+    async function loadDocument(id, title, sourceType) {
+      documentId = id;
+      
+      // Update header
+      document.getElementById("current-doc-title").textContent = title;
+      const badge = document.getElementById("current-doc-badge");
+      badge.textContent = sourceType;
+      badge.style.display = "inline-block";
+      document.getElementById("workspace-tabs").style.display = "flex";
+
+      // Toggle active states in sidebar list
+      const items = document.querySelectorAll(".history-item");
+      items.forEach(el => el.classList.remove("active"));
+      
+      // Highlight the loaded one in the list
+      fetchHistory(); // re-sync active states
+
+      // Fetch summary and initialize tabs
+      showLoader("Loading Study Material", "Retrieving summary and concept maps...");
+      try {
+        await getSummary();
+        initializeChat();
+        resetQuizState();
+        switchTab("summary");
+      } catch (err) {
+        alert("Error loading document: " + err.message);
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function showNewSession() {
+      documentId = null;
+      document.getElementById("current-doc-title").textContent = "Select a Source";
+      document.getElementById("current-doc-badge").style.display = "none";
+      document.getElementById("workspace-tabs").style.display = "none";
+      
+      // Show form welcome screen
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-welcome").classList.add("active");
+      
+      // Reset files/inputs
+      selectedFile = null;
+      document.getElementById("pdf-file-name").style.display = "none";
+      document.getElementById("pdf-file-name").textContent = "";
+      document.getElementById("youtube-url-input").value = "";
+      document.getElementById("topic-input").value = "";
+      document.getElementById("text-input").value = "";
+      document.getElementById("ingest-error").style.display = "none";
+    }
+
+    // Ingest Forms Switching
+    function switchIngestMode(mode) {
+      activeIngestMode = mode;
+      document.querySelectorAll(".ingest-tab-btn").forEach(btn => btn.classList.remove("active"));
+      document.querySelectorAll(".ingest-pane").forEach(pane => pane.classList.remove("active"));
+
+      // Find selected button & pane
+      const idx = ["pdf", "youtube", "topic", "text"].indexOf(mode);
+      document.querySelectorAll(".ingest-tab-btn")[idx].classList.add("active");
+      document.querySelectorAll(".ingest-pane")[idx].classList.add("active");
+    }
+
+    // Setup drag and drop
+    function setupDropzone() {
+      const dropzone = document.getElementById("pdf-dropzone");
+      if (!dropzone) return;
+
+      dropzone.addEventListener("dragover", e => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+
+      dropzone.addEventListener("dragleave", () => {
+        dropzone.classList.remove("dragover");
+      });
+
+      dropzone.addEventListener("drop", e => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        if (e.dataTransfer.files.length > 0) {
+          const file = e.dataTransfer.files[0];
+          if (file.type === "application/pdf") {
+            setFile(file);
+          } else {
+            alert("Only PDF files are supported.");
+          }
+        }
+      });
+    }
+
+    function handleFileSelected(event) {
+      if (event.target.files.length > 0) {
+        setFile(event.target.files[0]);
+      }
+    }
+
+    function setFile(file) {
+      selectedFile = file;
+      const fileNameEl = document.getElementById("pdf-file-name");
+      fileNameEl.textContent = `Selected: ${file.name} (${Math.round(file.size/1024)} KB)`;
+      fileNameEl.style.display = "block";
+    }
+
+    // Ingest Trigger
+    async function startIngest() {
+      const errorDiv = document.getElementById("ingest-error");
+      errorDiv.style.display = "none";
+
+      const formData = new FormData();
+      formData.append("mode", activeIngestMode);
+
+      if (activeIngestMode === "pdf") {
+        if (!selectedFile) {
+          showIngestError("Please upload or drag a PDF document.");
+          return;
+        }
+        formData.append("file", selectedFile);
+        showLoader("Parsing PDF", "Extracting text pages & compiling summary...");
+      } 
+      else if (activeIngestMode === "youtube") {
+        const url = document.getElementById("youtube-url-input").value.trim();
+        if (!url) {
+          showIngestError("Please provide a YouTube video URL.");
+          return;
+        }
+        formData.append("youtube_url", url);
+        showLoader("Downloading Transcript", "Fetching subtitles & structuring audio timelines...");
+      } 
+      else if (activeIngestMode === "topic") {
+        const topic = document.getElementById("topic-input").value.trim();
+        if (!topic) {
+          showIngestError("Please type a study topic.");
+          return;
+        }
+        formData.append("text", topic);
+        showLoader("Drafting Study Guide", "Using Gemini to generate a comprehensive study chapter...");
+      } 
+      else if (activeIngestMode === "text") {
+        const text = document.getElementById("text-input").value.trim();
+        if (!text) {
+          showIngestError("Please paste some text content.");
+          return;
+        }
+        formData.append("text", text);
+        showLoader("Ingesting Content", "Formatting pasted logs and computing vector maps...");
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/ingest`, {
+          method: "POST",
+          body: formData
+        });
+
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.detail || "Ingestion failed.");
+        }
+
+        const data = await res.json();
+        documentId = data.document_id;
+        
+        // Reload history/stats & load document view
+        await fetchHistory();
+        await loadDocument(data.document_id, data.title, activeIngestMode);
+      } catch (err) {
+        showIngestError(err.message);
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function showIngestError(msg) {
+      const errorDiv = document.getElementById("ingest-error");
+      errorDiv.textContent = msg;
+      errorDiv.style.display = "block";
+    }
+
+    // Loader overlays
+    function showLoader(title, desc) {
+      document.getElementById("loader-title").textContent = title;
+      document.getElementById("loader-desc").textContent = desc;
+      document.getElementById("loader-overlay").classList.add("active");
+    }
+
+    function hideLoader() {
+      document.getElementById("loader-overlay").classList.remove("active");
+    }
+
+    // Tabs navigation
+    function switchTab(tab) {
+      currentTab = tab;
+      
+      // Update Tab Button styles
+      const btns = document.querySelectorAll(".tab-btn");
+      btns.forEach(btn => btn.classList.remove("active"));
+      
+      const tabIndices = { "summary": 0, "chat": 1, "quiz": 2 };
+      btns[tabIndices[tab]].classList.add("active");
+
+      // Update Panel visibility
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(`panel-${tab}`).classList.add("active");
+    }
+
+    // Fetch Summary
+    async function getSummary() {
+      const output = document.getElementById("summary-content");
+      output.innerHTML = "<div style='text-align:center; padding:40px;'><i class='fa-solid fa-spinner fa-spin' style='font-size:2rem; margin-bottom:12px; color:var(--accent-indigo);'></i><p>Compiling study guide summary...</p></div>";
+      
+      const formData = new FormData();
+      formData.append("document_id", documentId);
+      
+      const res = await fetch(`${API_BASE}/summarize`, { method: "POST", body: formData });
+      if (!res.ok) throw new Error("Could not retrieve summary.");
+      const data = await res.json();
+      
+      // Format response markdown
+      output.innerHTML = `
+        <h2>Overview Study Guide</h2>
+        <div style="height: 12px;"></div>
+        ${renderMarkdown(data.summary)}
+      `;
+    }
+
+    // Chat with Tutor
+    function initializeChat() {
+      const log = document.getElementById("chat-log");
+      log.innerHTML = `
+        <div class="chat-msg bot">
+          <div class="chat-avatar"><i class="fa-solid fa-robot"></i></div>
+          <div class="chat-bubble">
+            <p>Welcome to your study session! I have thoroughly reviewed your content. Ask me any clarifying question about the concept details, request a breakdown of equations, or let's run simple analogies.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleChatKeyDown(event) {
+      if (event.key === "Enter") {
+        sendChatMessage();
+      }
+    }
+
+    async function sendPresetQuestion(text) {
+      document.getElementById("chat-input").value = text;
+      sendChatMessage();
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById("chat-input");
+      const question = input.value.trim();
+      if (!question) return;
+
+      // Clear input
+      input.value = "";
+
+      const log = document.getElementById("chat-log");
+      
+      // Render User bubble
+      log.innerHTML += `
+        <div class="chat-msg user">
+          <div class="chat-avatar"><i class="fa-solid fa-user"></i></div>
+          <div class="chat-bubble">
+            <p>${question}</p>
+          </div>
+        </div>
+      `;
+      log.scrollTop = log.scrollHeight;
+
+      // Render Bot typing bubble
+      const pendingId = "pending-" + Date.now();
+      log.innerHTML += `
+        <div class="chat-msg bot" id="${pendingId}">
+          <div class="chat-avatar"><i class="fa-solid fa-robot"></i></div>
+          <div class="chat-bubble">
+            <div class="typing-dots">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      log.scrollTop = log.scrollHeight;
+
+      // Send to Backend
+      try {
+        const formData = new FormData();
+        formData.append("document_id", documentId);
+        formData.append("question", question);
+
+        const res = await fetch(`${API_BASE}/chat`, { method: "POST", body: formData });
+        if (!res.ok) throw new Error("Tutor chat failed.");
+        const data = await res.json();
+
+        // Replace pending bubble with actual content
+        const pendingEl = document.getElementById(pendingId);
+        if (pendingEl) {
+          pendingEl.querySelector(".chat-bubble").innerHTML = renderMarkdown(data.answer);
+        }
+      } catch (err) {
+        const pendingEl = document.getElementById(pendingId);
+        if (pendingEl) {
+          pendingEl.querySelector(".chat-bubble").innerHTML = `<p style="color:var(--error);"><i class="fa-solid fa-triangle-exclamation"></i> Error: ${err.message}</p>`;
+        }
+      } finally {
+        log.scrollTop = log.scrollHeight;
+      }
+    }
+
+    // Quiz Management
+    function resetQuizState() {
+      document.getElementById("quiz-start-view").style.display = "block";
+      document.getElementById("quiz-play-view").style.display = "none";
+      document.getElementById("quiz-results-view").style.display = "none";
+      
+      quizQuestions = [];
+      currentQuizIndex = 0;
+      quizScore = 0;
+    }
+
+    async function generateQuiz() {
+      const numQuestions = parseInt(document.getElementById("quiz-count").value);
+      
+      showLoader("Creating Quiz", "Generating conceptual multiple-choice questions...");
+      try {
+        const formData = new FormData();
+        formData.append("document_id", documentId);
+        formData.append("num_questions", numQuestions);
+
+        const res = await fetch(`${API_BASE}/quiz`, { method: "POST", body: formData });
+        if (!res.ok) throw new Error("Quiz generation failed.");
+        const data = await res.json();
+        
+        quizQuestions = data.questions;
+        currentQuizIndex = 0;
+        quizScore = 0;
+
+        document.getElementById("quiz-start-view").style.display = "none";
+        document.getElementById("quiz-results-view").style.display = "none";
+        document.getElementById("quiz-play-view").style.display = "block";
+
+        renderQuizQuestion();
+      } catch (err) {
+        alert("Quiz error: " + err.message);
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      document.getElementById("quiz-next-btn").style.display = "none";
+      document.getElementById("quiz-explanation-box").style.display = "none";
+
+      const q = quizQuestions[currentQuizIndex];
+      const count = quizQuestions.length;
+
+      // Update Header
+      document.getElementById("quiz-progress-text").textContent = `Question ${currentQuizIndex + 1} of ${count}`;
+      document.getElementById("quiz-progress-bar").style.width = `${((currentQuizIndex) / count) * 100}%`;
+      document.getElementById("quiz-score-indicator").textContent = `Correct: ${quizScore}`;
+
+      const card = document.getElementById("quiz-question-card");
+      card.innerHTML = `
+        <div class="quiz-question-text">${q.question}</div>
+        <div class="quiz-options">
+          ${Object.entries(q.options).map(([key, val]) => `
+            <button class="quiz-option" onclick="handleQuizAnswer('${key}', this)">
+              <div class="quiz-option-letter">${key}</div>
+              <div style="flex:1;">${val}</div>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function handleQuizAnswer(chosen, btnElement) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = quizQuestions[currentQuizIndex];
+      const options = document.querySelectorAll(".quiz-option");
+      
+      // Disable options
+      options.forEach(opt => opt.disabled = true);
+
+      const isCorrect = chosen === q.correct_option;
+      if (isCorrect) {
+        quizScore++;
+        btnElement.classList.add("correct");
+        document.getElementById("quiz-score-indicator").textContent = `Correct: ${quizScore}`;
+        
+        // Show next button immediately
+        document.getElementById("quiz-next-btn").style.display = "flex";
+      } else {
+        btnElement.classList.add("wrong");
+        
+        // Highlight correct option
+        options.forEach(opt => {
+          const letter = opt.querySelector(".quiz-option-letter").textContent;
+          if (letter === q.correct_option) {
+            opt.classList.add("correct");
+          }
+        });
+
+        // Request patient wrong-answer explanation from server
+        const explainText = document.getElementById("quiz-explanation-text");
+        explainText.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Asking tutor...";
+        document.getElementById("quiz-explanation-box").style.display = "block";
+
+        try {
+          const formData = new FormData();
+          formData.append("document_id", documentId);
+          formData.append("question", q.question);
+          formData.append("chosen_option", chosen);
+          formData.append("correct_option", q.correct_option);
+
+          const res = await fetch(`${API_BASE}/explain-answer`, { method: "POST", body: formData });
+          if (!res.ok) throw new Error("Could not log explanation.");
+          const data = await res.json();
+          explainText.textContent = data.explanation;
+        } catch (err) {
+          explainText.textContent = q.explanation || "No explanation available.";
+        }
+
+        // Show next button
+        document.getElementById("quiz-next-btn").style.display = "flex";
+      }
+      
+      // Sync History in Sidebar to reflect accuracy updates
+      fetchHistory();
+    }
+
+    function nextQuizQuestion() {
+      currentQuizIndex++;
+      if (currentQuizIndex < quizQuestions.length) {
+        renderQuizQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById("quiz-play-view").style.display = "none";
+      document.getElementById("quiz-results-view").style.display = "block";
+
+      const count = quizQuestions.length;
+      const scorePercent = Math.round((quizScore / count) * 100);
+
+      // Render Circle Progress
+      const circleFill = document.getElementById("quiz-result-circle");
+      const radius = circleFill.r.baseVal.value;
+      const circumference = 2 * Math.PI * radius;
+      const strokeDashoffset = circumference - (scorePercent / 100) * circumference;
+      
+      circleFill.style.strokeDasharray = circumference;
+      circleFill.style.strokeDashoffset = strokeDashoffset;
+
+      document.getElementById("quiz-result-percent").textContent = `${scorePercent}%`;
+      
+      // Motivational Headlines
+      let headline = "Review Encouraged";
+      if (scorePercent >= 90) headline = "Outstanding Mastery!";
+      else if (scorePercent >= 70) headline = "Great Understanding!";
+      else if (scorePercent >= 50) headline = "Good Attempt!";
+      
+      document.getElementById("quiz-result-headline").textContent = headline;
+      document.getElementById("quiz-result-summary").textContent = `You got ${quizScore} out of ${count} questions correct.`;
+    }
+
+    function retakeQuiz() {
+      currentQuizIndex = 0;
+      quizScore = 0;
+      document.getElementById("quiz-results-view").style.display = "none";
+      document.getElementById("quiz-play-view").style.display = "block";
+      renderQuizQuestion();
+    }
+
+    // Markdown Parser
+    function renderMarkdown(md) {
+      if (!md) return "";
+      const lines = md.split('\n');
+      let html = [];
+      let inList = false;
+      
+      for (let line of lines) {
+        line = line.trim();
+        if (!line) {
+          if (inList) {
+            html.push('</ul>');
+            inList = false;
+          }
+          continue;
+        }
+        
+        if (line.startsWith('### ')) {
+          if (inList) { html.push('</ul>'); inList = false; }
+          html.push(`<h4 style="margin-top: 14px; margin-bottom: 6px; font-weight:600; color:var(--text-primary); font-size:1.05rem;">${line.substring(4)}</h4>`);
+        } else if (line.startsWith('## ')) {
+          if (inList) { html.push('</ul>'); inList = false; }
+          html.push(`<h3 style="margin-top: 20px; margin-bottom: 10px; font-weight:600; color:var(--text-primary); font-size:1.25rem;">${line.substring(3)}</h3>`);
+        } else if (line.startsWith('# ')) {
+          if (inList) { html.push('</ul>'); inList = false; }
+          html.push(`<h2 style="margin-top: 24px; margin-bottom: 12px; font-weight:700; color:var(--text-primary); font-size:1.50rem;">${line.substring(2)}</h2>`);
+        }
+        else if (line.startsWith('- ') || line.startsWith('* ')) {
+          if (!inList) {
+            html.push('<ul style="margin-bottom: 12px; padding-left: 20px; list-style-type: disc;">');
+            inList = true;
+          }
+          let content = formatInlineMarkdown(line.substring(2));
+          html.push(`<li style="margin-bottom: 4px; color: var(--text-secondary);">${content}</li>`);
+        } else {
+          if (inList) {
+            html.push('</ul>');
+            inList = false;
+          }
+          let content = formatInlineMarkdown(line);
+          html.push(`<p style="margin-bottom: 12px; color: var(--text-secondary);">${content}</p>`);
+        }
+      }
+      if (inList) html.push('</ul>');
+      return html.join('');
+    }
+
+    function formatInlineMarkdown(text) {
+      return text
+        .replace(/\*\*(.*?)\*\*/g, '<strong style="color:var(--text-primary); font-weight:600;">$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em style="font-style:italic;">$1</em>')
+        .replace(/`(.*?)`/g, '<code style="background:rgba(255,255,255,0.06); padding:2px 6px; border-radius:4px; font-family:monospace; font-size:0.85em; color:var(--accent-cyan);">$1</code>');
+    }
+  </script>
+</body>
+</html>
